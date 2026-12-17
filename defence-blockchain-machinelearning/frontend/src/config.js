@@ -9,7 +9,7 @@ export const CONFIG = {
   API_URL: 'http://localhost:5000',
 
   // Local Ganache RPC
-  RPC_URL: 'http://127.0.0.1:8545',
+  RPC_URL: 'http://127.0.0.1:7545',
 
   // Paste your deployed contract addresses here:
   RBAC_ADDRESS: '0xYOUR_RBAC_CONTRACT_ADDRESS',
