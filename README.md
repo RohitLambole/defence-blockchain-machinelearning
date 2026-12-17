@@ -147,7 +147,7 @@ cd defence-blockchain-machinelearning/frontend
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and sign in with one of the local accounts above. This credential login does not connect to MetaMask; the frontend reads from Ganache and the backend submits local transactions. The API health check is [http://localhost:5000/api/health](http://localhost:5000/api/health). The Vite development server proxies `/api` requests to the backend.
+Open [http://localhost:3000](http://localhost:3000) and sign in with one of the local accounts above. This credential login does not connect to MetaMask; the frontend reads from Ganache and the backend submits local transactions. The API health check is [http://localhost:5000/api/health](http://localhost:5000/api/health); it reports `database.connected: true` only when MongoDB is reachable. The Vite development server proxies `/api` requests to the backend.
 
 ### 7. Stop the application
 

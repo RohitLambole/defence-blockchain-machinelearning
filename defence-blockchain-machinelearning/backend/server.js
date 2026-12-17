@@ -29,9 +29,14 @@ const apiRoutes = require("./routes/api");
 app.use("/api/chain", apiRoutes);
 
 app.get("/api/health", (req, res) => {
-    res.json({
-      status: "ONLINE",
+    const databaseConnected = mongoose.connection.readyState === 1;
+    res.status(databaseConnected ? 200 : 503).json({
+      status: databaseConnected ? "ONLINE" : "DEGRADED",
       system: "Defense Supply Chain Secure Backend",
+      database: {
+        name: "defenceDB",
+        connected: databaseConnected,
+      },
       credentialLoginEnabled: localAuth.configured,
     });
 });
