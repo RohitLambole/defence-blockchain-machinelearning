@@ -74,7 +74,9 @@ MongoDB must accept connections at `mongodb://127.0.0.1:27017`. The backend crea
 
 ### 2. Start the local blockchain
 
-Open Ganache Desktop and use a local workspace with the RPC server on port `7545` and chain ID `1337`. Keep the same workspace/accounts running while using the app; resetting the workspace removes the deployed contracts and chain data.
+Open Ganache Desktop and start the workspace. The screenshot's RPC endpoint, `http://127.0.0.1:7545`, matches this project's local Truffle configuration. Keep the same workspace/accounts running while using the app; resetting the workspace removes the deployed contracts and chain data.
+
+Ganache is the local blockchain node. You do not import the Solidity files into the Ganache window: `smart-contracts/truffle-config.js` tells Truffle to connect to Ganache at `127.0.0.1:7545`, and the Truffle migration deploys the contracts there. The `network_id: "*"` setting accepts Ganache's network ID (the screenshot displays `5777`). **Network ID and chain ID are different settings.** For MetaMask, use the chain ID configured for the Ganache workspace; do not assume the displayed network ID is the chain ID.
 
 ### 3. Compile and deploy the contracts
 
@@ -122,7 +124,7 @@ await rbac.assignRole(accounts[1], await rbac.ROLE_AUDITOR(), { from: accounts[0
 await rbac.assignRole(accounts[2], await rbac.ROLE_AUDITOR(), { from: accounts[0] })
 ```
 
-The backend uses one signing account for mint, transfer, and audit API requests, so its account (`accounts[1]` in this example) is granted both supplier and auditor roles. The second account is optional for signing in to the auditor UI. Add MetaMask's custom network with RPC `http://127.0.0.1:7545` and chain ID `1337`, then import the corresponding Ganache accounts if you want to use their roles in the UI. Exit the console with `.exit`. Reapply roles after redeploying the contracts.
+The backend uses one signing account for mint, transfer, and audit API requests, so its account (`accounts[1]` in this example) is granted both supplier and auditor roles. The second account is optional for signing in to the auditor UI. To use wallet-based UI features, add a MetaMask custom network with RPC `http://127.0.0.1:7545` and the **chain ID configured for that Ganache workspace**, then import the corresponding Ganache accounts. Exit the console with `.exit`. Reapply roles after redeploying the contracts.
 
 ### 6. Start the backend and frontend
 
