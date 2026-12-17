@@ -8,9 +8,10 @@ import AuditorPanel from './pages/AuditorPanel';
 import CommandDashboard from './pages/CommandDashboard';
 import BatchDetailPage from './pages/BatchDetailPage';
 
-// Protected route — redirects to login if wallet not connected
+// Protected route — redirects to local sign-in if no demo session is active
 function Protected({ children, allowedRoles }) {
-  const { account, role } = useWallet();
+  const { account, role, loading } = useWallet();
+  if (loading) return null;
   if (!account) return <Navigate to="/" replace />;
   if (allowedRoles && !allowedRoles.includes(role)) {
     return (

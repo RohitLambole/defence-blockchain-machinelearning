@@ -1,19 +1,13 @@
 import { ethers } from 'ethers';
 import { CONFIG, RBAC_ABI, AMMO_ABI } from '../config';
 
-// Get a read-only provider (no wallet needed for reads)
-const getProvider = () => {
-  if (window.ethereum) {
-    return new ethers.BrowserProvider(window.ethereum);
-  }
-  return new ethers.JsonRpcProvider(CONFIG.RPC_URL);
-};
+// Read directly from the local Ganache node; this app does not request a wallet.
+const getProvider = () => new ethers.JsonRpcProvider(CONFIG.RPC_URL);
 
 // ── RBAC contract (read-only) ────────────────────────────────
 export const getRbacContract = async () => {
   const provider = getProvider();
-  const signer = await provider.getSigner().catch(() => provider);
-  return new ethers.Contract(CONFIG.RBAC_ADDRESS, RBAC_ABI, signer);
+  return new ethers.Contract(CONFIG.RBAC_ADDRESS, RBAC_ABI, provider);
 };
 
 // ── AmmunitionAsset contract (read-only) ─────────────────────

@@ -103,7 +103,7 @@ export default function CommandDashboard() {
         <div className="grid grid-cols-4 gap-4 mb-8">
           {[
             { label: 'SYSTEM STATUS', value: 'OPERATIONAL', color: 'text-accent' },
-            { label: 'BLOCKCHAIN', value: 'POLYGON LOCAL', color: 'text-blue-400' },
+            { label: 'BLOCKCHAIN', value: 'GANACHE LOCAL', color: 'text-blue-400' },
             { label: 'ML LAYER', value: 'PHASE 4', color: 'text-slate-500' },
             { label: 'CLEARANCE LEVEL', value: 'COMMAND', color: 'text-red-400' },
           ].map(({ label, value, color }) => (
@@ -265,7 +265,7 @@ export default function CommandDashboard() {
               <div className="space-y-2 text-xs font-mono">
                 {[
                   ['Smart Contracts', 'AmmunitionAsset.sol · RBAC.sol', 'text-accent'],
-                  ['Network', 'Local Ganache / Polygon Amoy', 'text-blue-400'],
+                  ['Network', 'Local Ganache', 'text-blue-400'],
                   ['Off-Chain DB', 'MongoDB — defense_supply', 'text-green-400'],
                   ['Backend API', 'Express · localhost:5000', 'text-purple-400'],
                   ['Phase 4 ML', 'Not yet integrated', 'text-slate-500'],

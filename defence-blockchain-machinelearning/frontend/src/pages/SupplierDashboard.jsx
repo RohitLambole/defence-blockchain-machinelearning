@@ -12,8 +12,16 @@ const emptyForm = {
   weightKg: '', classifiedSpecs: '',
 };
 
+const MATERIAL_LABELS = {
+  CHEMICAL_POWDER: 'Chemical powder',
+  CHEMICAL_EXPLOSIVE: 'Chemical explosive',
+  METALLURGY_BRASS: 'Brass metallurgy',
+  METALLURGY_STEEL: 'Steel metallurgy',
+  COMPLETED_AMMUNITION: 'Completed ammunition',
+};
+
 export default function SupplierDashboard() {
-  const { account, role } = useWallet();
+  const { role } = useWallet();
   const [form, setForm]         = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [mintedBatches, setMintedBatches] = useState([]);
@@ -34,7 +42,7 @@ export default function SupplierDashboard() {
     try {
       const supplierRole = role === 'METALLURGY_SUPPLIER' ? 'METALLURGY_SUPPLIER' : 'CHEMICAL_SUPPLIER';
       const res = await mintBatch({ ...form, batchId: Number(form.batchId), weightKg: Number(form.weightKg), supplierRole });
-      const txHash = res.data?.txHash || res.data?.transactionHash || 'N/A';
+      const txHash = res.data?.blockchainTransactionHash || res.data?.txHash || res.data?.transactionHash || 'N/A';
       setMintedBatches(prev => [
         { ...form, batchId: Number(form.batchId), status: 'IN CUSTODY', txHash, createdAt: new Date().toLocaleString() },
         ...prev,
@@ -133,7 +141,7 @@ export default function SupplierDashboard() {
                 <label className="block text-xs text-slate-400 font-mono mb-1">MATERIAL TYPE *</label>
                 <select name="materialType" value={form.materialType} onChange={handleChange}
                   className="w-full bg-military-700 border border-military-500 rounded-lg px-3 py-2 text-sm text-white focus:border-accent">
-                  {MATERIAL_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                  {MATERIAL_TYPES.map(t => <option key={t} value={t}>{MATERIAL_LABELS[t]}</option>)}
                 </select>
               </div>
 
@@ -142,7 +150,7 @@ export default function SupplierDashboard() {
                 <textarea name="classifiedSpecs" value={form.classifiedSpecs} onChange={handleChange} required rows={3}
                   placeholder="e.g. Grade-A RDX, purity 98.5%, batch ref XR-2024"
                   className="w-full bg-military-700 border border-military-500 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-accent resize-none" />
-                <p className="text-xs text-slate-500 font-mono mt-1">This string is hashed off-chain. The hash is stored on Polygon.</p>
+                <p className="text-xs text-slate-500 font-mono mt-1">This string is hashed off-chain. The hash is stored on the local Ganache chain.</p>
               </div>
 
               <button type="submit" disabled={submitting}

@@ -45,7 +45,7 @@ export default function AuditorPanel() {
     setVerifyResult(null);
     try {
       const res = await auditBatch({ batchId: Number(batchId), scannedSecretString: scannedHash });
-      const txHash = res.data?.txHash || res.data?.transactionHash || 'N/A';
+      const txHash = res.data?.blockchainTransactionHash || res.data?.txHash || res.data?.transactionHash || 'N/A';
       setVerifyResult({ success: true, txHash });
       showToast(`✓ Verification passed. Transfer approved. TX: ${txHash.slice(0, 16)}…`);
       // Reload batch state
@@ -204,7 +204,7 @@ export default function AuditorPanel() {
             </p>
             <p className={`text-sm font-mono ${verifyResult.success ? 'text-emerald-300' : 'text-red-300'}`}>
               {verifyResult.success
-                ? `Transfer approved. Custody updated on Polygon. TX: ${verifyResult.txHash}`
+                ? `Transfer approved. Custody updated on the local chain. TX: ${verifyResult.txHash}`
                 : 'Hash mismatch confirmed. Batch has been FROZEN on the blockchain. ROLE_COMMAND has been alerted for Dispute Resolution.'}
             </p>
           </div>

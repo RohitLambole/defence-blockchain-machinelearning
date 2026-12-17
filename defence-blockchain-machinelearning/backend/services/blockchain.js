@@ -1,15 +1,23 @@
 const { ethers } = require("ethers");
 require("dotenv").config();
 
-// 1. The Provider: Determines HOW we talk to the blockchain.
-// In production, process.env.POLYGON_URL will be an Alchemy or Infura node URL.
-// For local testing, it defaults to your local Ganache Desktop network on port 7545.
-const provider = new ethers.JsonRpcProvider(process.env.POLYGON_URL || "http://127.0.0.1:7545");
+// 1. The Provider connects the local demo to Ganache on port 7545.
+const rpcUrl = process.env.POLYGON_URL || "http://127.0.0.1:7545";
+if (process.env.LOCAL_DEMO_ONLY === "true") {
+    const hostname = new URL(rpcUrl).hostname;
+    if (!["127.0.0.1", "localhost", "[::1]"].includes(hostname)) {
+        throw new Error("LOCAL_DEMO_ONLY requires POLYGON_URL to point to a loopback Ganache RPC.");
+    }
+}
+const provider = new ethers.JsonRpcProvider(rpcUrl);
 
 // 2. The Wallet: Determines WHO is talking to the blockchain.
 // This is the backend's hidden automated wallet. It signs transactions securely.
 // Ensure process.env.SERVER_PRIVATE_KEY is never exposed in client-side code!
-const privateKey = process.env.SERVER_PRIVATE_KEY || "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"; // Default dummy key
+const privateKey = process.env.SERVER_PRIVATE_KEY;
+if (!privateKey) {
+    throw new Error("SERVER_PRIVATE_KEY must be set to a local Ganache account private key.");
+}
 const wallet = new ethers.Wallet(privateKey, provider);
 
 // 3. The Contract Interface (ABI)
@@ -25,7 +33,10 @@ try {
 
 // 4. The Final Bridge
 // We combine the Address, the ABI mapping, and the Signed Wallet.
-const contractAddress = process.env.CONTRACT_ADDRESS || "0xYourDeployedContractAddress";
+const contractAddress = process.env.CONTRACT_ADDRESS;
+if (!contractAddress || !ethers.isAddress(contractAddress)) {
+    throw new Error("CONTRACT_ADDRESS must be set to the deployed AmmunitionAsset address.");
+}
 const ammunitionContract = new ethers.Contract(contractAddress, AmmunitionAssetABI, wallet);
 
 module.exports = {

@@ -43,10 +43,11 @@ export const AMMO_ABI = [
 
 // Material type options matching the MongoDB schema enum
 export const MATERIAL_TYPES = [
-  'Chemical powder',
-  'chemical explosive',
-  'brass/steel metallurgy',
-  'ammunition',
+  'CHEMICAL_POWDER',
+  'CHEMICAL_EXPLOSIVE',
+  'METALLURGY_BRASS',
+  'METALLURGY_STEEL',
+  'COMPLETED_AMMUNITION',
 ];
 
 // Role display names

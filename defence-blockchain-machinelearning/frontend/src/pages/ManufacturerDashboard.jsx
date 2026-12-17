@@ -176,7 +176,7 @@ export default function ManufacturerDashboard() {
           <div className="bg-military-800 border border-dashed border-military-500 rounded-xl p-8 text-center">
             <p className="text-3xl mb-3">⬡</p>
             <p className="text-slate-400 text-sm">Enter a Batch ID above to load it from the blockchain.</p>
-            <p className="text-slate-500 text-xs font-mono mt-1">Batch data is read directly from Polygon smart contract.</p>
+            <p className="text-slate-500 text-xs font-mono mt-1">Batch data is read directly from the local smart contract.</p>
           </div>
         )}
       </div>
@@ -184,7 +184,7 @@ export default function ManufacturerDashboard() {
       <ConfirmModal
         isOpen={confirmOpen}
         title="Confirm Dispatch"
-        message={`Dispatch Batch #${batchData?.batchId} to ${nextRole}? This will be recorded on the Polygon blockchain.`}
+        message={`Dispatch Batch #${batchData?.batchId} to ${nextRole}? This will be recorded on the local blockchain.`}
         confirmLabel="Dispatch"
         confirmClass="btn-warning"
         onConfirm={handleDispatch}

@@ -74,10 +74,10 @@ export default function Navbar() {
         </span>
       )}
 
-      {/* Wallet address */}
+      {/* Signed-in demo user */}
       {account && (
         <span className="text-xs font-mono text-slate-400 bg-military-700 px-2.5 py-1 rounded border border-military-500">
-          {account.slice(0, 6)}…{account.slice(-4)}
+          {account}
         </span>
       )}
 
@@ -87,7 +87,7 @@ export default function Navbar() {
           onClick={handleLogout}
           className="text-xs text-slate-400 hover:text-red-400 transition-colors font-mono"
         >
-          DISCONNECT
+          SIGN OUT
         </button>
       )}
     </nav>

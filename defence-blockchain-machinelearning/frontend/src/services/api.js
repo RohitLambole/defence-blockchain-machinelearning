@@ -6,8 +6,18 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+api.interceptors.request.use((request) => {
+  const token = window.sessionStorage.getItem('defence-local-session');
+  if (token) request.headers.Authorization = `Bearer ${token}`;
+  return request;
+});
+
 // ── Health ──────────────────────────────────────────────────
 export const checkHealth = () => api.get('/api/health');
+
+export const loginLocalUser = (credentials) => api.post('/api/auth/login', credentials);
+export const getLocalUser = () => api.get('/api/auth/me');
+export const logoutLocalUser = () => api.post('/api/auth/logout');
 
 // ── Mint a new batch ─────────────────────────────────────────
 // Called by: Chemical Supplier / Metallurgy Supplier

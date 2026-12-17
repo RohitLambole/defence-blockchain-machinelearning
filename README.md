@@ -22,7 +22,7 @@ The event listener currently logs blockchain events; despite the project name an
 - MongoDB Community Server running locally
 - Ganache Desktop (or a compatible local Ethereum JSON-RPC node) listening on `127.0.0.1:7545`
 - Truffle CLI for compiling, migrating, and testing the contracts
-- A browser with MetaMask installed if you want to use wallet-based UI features
+- A modern browser; the local credential login does not require MetaMask
 
 The following instructions use a terminal from the repository root unless a step says otherwise.
 
@@ -36,7 +36,7 @@ Do this while internet access is available, or obtain the installers/packages th
    ```sh
    cd defence-blockchain-machinelearning
    cd frontend
-   npm install
+   npm ci
    cd ../backend
    npm ci
    cd ../smart-contracts
@@ -44,7 +44,7 @@ Do this while internet access is available, or obtain the installers/packages th
    npm install --global truffle
    ```
 
-   The frontend currently has no lockfile, so `npm install` resolves and creates one. Keep that lockfile and the installed `node_modules` for repeatable offline setup.
+   The frontend lockfile is included so `npm ci` installs the recorded versions.
 3. Start Ganache on port `7545`, then compile once while connected so Truffle can download/cache Solidity `0.8.24`:
 
    ```sh
@@ -76,7 +76,7 @@ MongoDB must accept connections at `mongodb://127.0.0.1:27017`. The backend crea
 
 Open Ganache Desktop and start the workspace. The screenshot's RPC endpoint, `http://127.0.0.1:7545`, matches this project's local Truffle configuration. Keep the same workspace/accounts running while using the app; resetting the workspace removes the deployed contracts and chain data.
 
-Ganache is the local blockchain node. You do not import the Solidity files into the Ganache window: `smart-contracts/truffle-config.js` tells Truffle to connect to Ganache at `127.0.0.1:7545`, and the Truffle migration deploys the contracts there. The `network_id: "*"` setting accepts Ganache's network ID (the screenshot displays `5777`). **Network ID and chain ID are different settings.** For MetaMask, use the chain ID configured for the Ganache workspace; do not assume the displayed network ID is the chain ID.
+Ganache is the local blockchain node. You do not import the Solidity files into the Ganache window: `smart-contracts/truffle-config.js` tells Truffle to connect to Ganache at `127.0.0.1:7545`, and the Truffle migration deploys the contracts there. The `network_id: "*"` setting accepts Ganache's network ID (the screenshot displays `5777`). **Network ID and chain ID are different settings.** This credential-based local demo talks directly to the RPC and does not require MetaMask or its chain-ID configuration.
 
 ### 3. Compile and deploy the contracts
 
@@ -90,41 +90,48 @@ truffle migrate --network development --reset
 
 The migration deploys `RBAC` first and `AmmunitionAsset` second. Save both addresses printed by Truffle.
 
-### 4. Set contract addresses and backend environment
+### 4. Set contract addresses and local demo accounts
 
 Edit `defence-blockchain-machinelearning/frontend/src/config.js` and set `RBAC_ADDRESS` and `AMMO_ADDRESS` to the addresses from the migration. `RPC_URL` is configured for the local port `7545`.
 
-Create or edit `defence-blockchain-machinelearning/backend/.env` with local-only values:
+Copy the example environment file and edit the blockchain values:
 
-```dotenv
-PORT=5000
-POLYGON_URL=http://127.0.0.1:7545
-SERVER_PRIVATE_KEY=<private-key-of-a-local-Ganache-account>
-CONTRACT_ADDRESS=<deployed-AmmunitionAsset-address>
+```sh
+cd defence-blockchain-machinelearning/backend
+cp .env.example .env.local
 ```
 
-Use only disposable Ganache accounts and local test credentials. Never put a real wallet key or production secret in this file or in frontend code. The backend connects to the local MongoDB URL directly in `backend/server.js`.
+In `.env.local`, set `SERVER_PRIVATE_KEY` to a **fresh local Ganache account's** private key and `CONTRACT_ADDRESS` to the deployed AmmunitionAsset address. Keep `POLYGON_URL=http://127.0.0.1:7545` and `LOCAL_DEMO_ONLY=true`. The backend loads `.env.local` specifically so you don't have to overwrite the repository's existing tracked `.env`. Configure local usernames, passwords, and roles in `DEMO_USERS_JSON`; the copied example includes these ready-to-use **local demo-only** accounts:
+
+| Username | Password | Role |
+| --- | --- | --- |
+| `supplier` | `SupplyChain-Local-2026!` | Chemical supplier |
+| `manufacturer` | `Manufacturer-Local-2026!` | Manufacturer |
+| `auditor` | `Auditor-Local-2026!` | Auditor |
+| `inventory@logistics.com` | `Inventory-Local-2026!` | Inventory |
+
+These are public sample credentials, only for this loopback demo. Do not reuse them or expose the backend outside your computer. User passwords are hashed in memory at startup; `.env.local` contains sample values as configuration. The backend binds to `127.0.0.1` and the local blockchain RPC only. Never put real wallet keys or production secrets in this file or in frontend code. The backend connects to local MongoDB directly at `mongodb://127.0.0.1:27017/defenceDB`.
 
 ### 5. Assign test roles (first deployment only)
 
-The account that deployed `RBAC` is the command/admin account. The backend signs transactions as `SERVER_PRIVATE_KEY`, so that Ganache account needs a supplier role before it can mint batches. In a terminal:
+The account that deployed `RBAC` is the command/admin account. The backend sends blockchain transactions with `SERVER_PRIVATE_KEY`; therefore grant that Ganache account the roles needed by the local demo accounts. In a terminal:
 
 ```sh
 cd defence-blockchain-machinelearning/smart-contracts
 truffle console --network development
 ```
 
-At the Truffle console prompt, assign roles to local Ganache accounts (use the same account whose private key is in the backend `.env` as the supplier account):
+At the Truffle console prompt, assign roles to local Ganache accounts (use the same account whose private key is in the backend `.env.local` as the supplier account):
 
 ```js
 const rbac = await RBAC.deployed()
 const accounts = await web3.eth.getAccounts()
-await rbac.assignRole(accounts[1], await rbac.ROLE_CHEMICAL_SUPPLIER(), { from: accounts[0] })
-await rbac.assignRole(accounts[1], await rbac.ROLE_AUDITOR(), { from: accounts[0] })
-await rbac.assignRole(accounts[2], await rbac.ROLE_AUDITOR(), { from: accounts[0] })
+for (const name of ['ROLE_CHEMICAL_SUPPLIER', 'ROLE_METALLURGY_SUPPLIER', 'ROLE_MANUFACTURER', 'ROLE_ASSEMBLER', 'ROLE_QUALITY_CONTROL', 'ROLE_AUDITOR', 'ROLE_INVENTORY']) {
+  await rbac.assignRole(accounts[1], await rbac[name](), { from: accounts[0] })
+}
 ```
 
-The backend uses one signing account for mint, transfer, and audit API requests, so its account (`accounts[1]` in this example) is granted both supplier and auditor roles. The second account is optional for signing in to the auditor UI. To use wallet-based UI features, add a MetaMask custom network with RPC `http://127.0.0.1:7545` and the **chain ID configured for that Ganache workspace**, then import the corresponding Ganache accounts. Exit the console with `.exit`. Reapply roles after redeploying the contracts.
+In this example, `SERVER_PRIVATE_KEY` must belong to `accounts[1]`. Since all credential users' transactions are signed by this one local demo account, it is granted the on-chain roles needed across supply-chain stages; the API separately checks the signed-in user's configured role. This arrangement is only for local demonstration, not production identity or authorization. Exit the console with `.exit`. Reapply roles after redeploying contracts.
 
 ### 6. Start the backend and frontend
 
@@ -140,7 +147,7 @@ cd defence-blockchain-machinelearning/frontend
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The API health check is [http://localhost:5000/api/health](http://localhost:5000/api/health). The Vite development server proxies `/api` requests to the backend.
+Open [http://localhost:3000](http://localhost:3000) and sign in with one of the local accounts above. This credential login does not connect to MetaMask; the frontend reads from Ganache and the backend submits local transactions. The API health check is [http://localhost:5000/api/health](http://localhost:5000/api/health). The Vite development server proxies `/api` requests to the backend.
 
 ### 7. Stop the application
 
@@ -166,10 +173,12 @@ Run these from the indicated directory:
 - **Cannot connect to RPC:** confirm Ganache is running on `127.0.0.1:7545`; confirm `POLYGON_URL` and `frontend/src/config.js` use that same port.
 - **Contract not found / invalid address:** deploy contracts again, then update both frontend addresses and backend `CONTRACT_ADDRESS`.
 - **Backend contract calls fail with access denied:** grant the backend Ganache account the required contract role as described above; verify its private key matches the Ganache workspace.
+- **Login says invalid username or password:** check that `DEMO_USERS_JSON` in the backend `.env.local` contains the account and password being used, then restart the backend.
+- **Health endpoint shows credential login disabled:** ensure the backend `.env.local` has a valid `DEMO_USERS_JSON` array, then restart the backend.
 - **MongoDB connection error:** start MongoDB and confirm it is listening on `127.0.0.1:27017`.
 - **Offline compile tries to access the network:** run `truffle compile` once while online before going offline so the configured Solidity compiler is cached. Alternatively retain the checked-in compiled artifacts and avoid changing contract sources.
 - **Ganache has been reset:** redeploy the contracts, update addresses, and grant roles again.
 
 ## Security note
 
-Use only local test accounts for this demo. Do not publish private keys, mnemonics, API credentials, or real classified data. Any credentials previously committed to a repository should be treated as exposed and rotated.
+This credential login is a local demo feature, not production-grade account management. Users are configured by the developer in `backend/.env.local`; there is no public registration or password-reset flow. Use only disposable Ganache accounts and demo data. Do not publish private keys, mnemonics, API credentials, or real classified data. Any credentials previously committed to a repository should be treated as exposed and rotated.

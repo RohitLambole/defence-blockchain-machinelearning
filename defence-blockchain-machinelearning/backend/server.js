@@ -1,7 +1,12 @@
-require("dotenv").config();
+require("dotenv").config({
+  path: require("node:path").join(__dirname, ".env.local"),
+  override: true,
+});
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const authRoutes = require("./routes/auth");
+const localAuth = require("./services/localAuth");
 
 // Initialize our highly secure off-chain server
 const app = express();
@@ -19,11 +24,16 @@ mongoose.connect("mongodb://127.0.0.1:27017/defenceDB", {
 
 
 // --- 2. THE API ENDPOINTS ---
+app.use("/api/auth", authRoutes);
 const apiRoutes = require("./routes/api");
 app.use("/api/chain", apiRoutes);
 
 app.get("/api/health", (req, res) => {
-    res.json({ status: "ONLINE", system: "Defense Supply Chain Secure Backend" });
+    res.json({
+      status: "ONLINE",
+      system: "Defense Supply Chain Secure Backend",
+      credentialLoginEnabled: localAuth.configured,
+    });
 });
 
 
@@ -33,6 +43,6 @@ startListening();
 
 // Start the server
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-    console.log(`🚀 Defense Server running on port ${PORT}`);
+app.listen(PORT, "127.0.0.1", () => {
+    console.log(`🚀 Local Defense Server running at http://127.0.0.1:${PORT}`);
 });
